@@ -220,12 +220,36 @@ def main():
     except Exception as e:
         print(f"   Warning: Could not reach MLB Stats API ({e}). Continuing with Lahman data.")
 
+
+    POS_COLS = {
+        "P": "G_p", "C": "G_c", "1B": "G_1b", "2B": "G_2b", "3B": "G_3b",
+        "SS": "G_ss", "LF": "G_lf", "CF": "G_cf", "RF": "G_rf", "OF": "G_of", "DH": "G_dh"
+    }
+    pos_totals: dict[tuple[str, str], list[int]] = {}
+    for row in appearances:
+        pid = row["playerID"]
+        if pid not in tor_pids:
+            continue
+        is_tor = (row["teamID"] == "TOR")
+        for pos_code, col_name in POS_COLS.items():
+            g = to_int(row.get(col_name))
+            if g > 0:
+                totals = pos_totals.setdefault((pid, pos_code), [0, 0])
+                totals[0] += g
+                if is_tor:
+                    totals[1] += g
+    positions_out = [
+        {"player_id": pid, "pos": pos, "career_games": vals[0], "tor_games": vals[1]}
+        for (pid, pos), vals in sorted(pos_totals.items())
+    ]
+
     output = {
         "players": players_out,
         "player_teams": teams_out,
         "player_seasons_batting": batting_out,
         "player_seasons_pitching": pitching_out,
         "player_awards": awards_out,
+        "player_positions": positions_out,
     }
 
     with open(OUT_FILE, "w", encoding="utf-8") as f:
