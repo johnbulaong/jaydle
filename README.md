@@ -1,3 +1,4 @@
+![Tests](https://github.com/johnbulaong/jaydle/actions/workflows/test.yml/badge.svg)
 ```mermaid
 flowchart LR
   Build["scripts/build_seed.py"] --> Json["scripts/seed_data.json"]
