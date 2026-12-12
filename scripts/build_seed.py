@@ -9,13 +9,20 @@ DATA_DIR = Path("scripts/data")
 OUT_FILE = Path("scripts/seed_data.json")
 
 FRANCHISE_MAP = {
-    "ANA": "LAA", "CAL": "LAA", "LAA": "LAA",
-    "MON": "WSN", "WAS": "WSN",
-    "FLO": "MIA", "MIA": "MIA",
-    "TBD": "TBR", "TBA": "TBR",
-    "ML4": "MIL", "MIL": "MIL",
-    "OAK": "ATH", "ATH": "ATH",
+    "ANA": "LAA",
+    "CAL": "LAA",
+    "MON": "WSN",
+    "WAS": "WSN",
+    "FLO": "MIA",
+    "TBD": "TBR",
+    "TBA": "TBR",
+    "ML4": "MIL",
+    "OAK": "ATH",
 }
+
+def map_franchise(team_id: str) -> str:
+    code = team_id.strip().upper()
+    return FRANCHISE_MAP.get(code, code)
 
 def normalize_search(text: str) -> str:
     nfkd = unicodedata.normalize("NFKD", text)
@@ -83,7 +90,7 @@ def main():
     for row in appearances:
         pid = row["playerID"]
         raw_team = row["teamID"]
-        team = FRANCHISE_MAP.get(raw_team, raw_team)
+        team = map_franchise(raw_team)
         year = to_int(row["yearID"])
         g = to_int(row.get("G_all"))
         career_games_by_player[pid] = career_games_by_player.get(pid, 0) + g
@@ -143,7 +150,7 @@ def main():
         if pid not in tor_pids:
             continue
         year = to_int(row["yearID"])
-        team = FRANCHISE_MAP.get(row["teamID"], row["teamID"])
+        team = map_franchise(row["teamID"])
         key = (pid, year, team)
         rec = batting_agg.setdefault(key, {
             "player_id": pid, "year_id": year, "team_id": team,
@@ -159,7 +166,7 @@ def main():
         if pid not in tor_pids:
             continue
         year = to_int(row["yearID"])
-        team = FRANCHISE_MAP.get(row["teamID"], row["teamID"])
+        team = map_franchise(row["teamID"])
         key = (pid, year, team)
         rec = pitching_agg.setdefault(key, {
             "player_id": pid, "year_id": year, "team_id": team,
