@@ -44,16 +44,18 @@ export async function POST(req: NextRequest) {
   const rowClause = getClause(row);
   const colClause = getClause(col);
 
-  const query = `
-    SELECT p.player_id, p.full_name, p.tor_years
+  const matches = await sql.query(
+    `
+    SELECT p.player_id, p.full_name, p.tor_years, p.popularity_weight
     FROM players p
     WHERE p.player_id = $1
       AND (${rowClause})
       AND (${colClause})
     LIMIT 1
-  `;
+    `,
+    [playerId],
+  );
 
-  const matches = await sql.query(query, [playerId]);
   if (matches.length === 0) {
     return NextResponse.json({ correct: false });
   }
@@ -65,8 +67,16 @@ export async function POST(req: NextRequest) {
     DO UPDATE SET pick_count = cell_picks.pick_count + 1
   `;
 
+  const weight = Number(matches[0].popularity_weight ?? 1);
+  const points = Math.max(10, Math.min(100, 101 - weight));
+
   return NextResponse.json({
     correct: true,
-    player: matches[0],
+    player: {
+      player_id: matches[0].player_id,
+      full_name: matches[0].full_name,
+      tor_years: matches[0].tor_years,
+    },
+    points,
   });
 }

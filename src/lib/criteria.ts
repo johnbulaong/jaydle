@@ -255,33 +255,40 @@ export function areCriteriaCompatible(a: Criterion, b: Criterion): boolean {
 }
 
 export function selectCandidateAxes(
-  rng: () => number = Math.random
+  rng: () => number = Math.random,
+  maxTeams = 2
 ): { rows: Criterion[]; cols: Criterion[] } | null {
   const pool = buildCriteriaPool(rng);
-  const shuffled = [...pool].sort(() => rng() - 0.5);
 
-  const rows: Criterion[] = [];
-  for (const c of shuffled) {
-    if (rows.length === 3) break;
-    const teamCount = rows.filter((r) => r.category === 'team').length;
-    if (c.category === 'team' && teamCount >= 2) continue;
-    rows.push(c);
-  }
-  if (rows.length < 3) return null;
+  for (let attempt = 0; attempt < 25; attempt++) {
+    const shuffled = [...pool].sort(() => rng() - 0.5);
+    let totalTeams = 0;
 
-  const cols: Criterion[] = [];
-  for (const c of shuffled) {
-    if (cols.length === 3) break;
-    if (rows.some((r) => r.id === c.id)) continue;
-    const teamCount = cols.filter((col) => col.category === 'team').length;
-    if (c.category === 'team' && teamCount >= 2) continue;
-
-    if (rows.every((r) => areCriteriaCompatible(r, c))) {
-      cols.push(c);
+    const rows: Criterion[] = [];
+    for (const c of shuffled) {
+      if (rows.length === 3) break;
+      if (c.category === 'team' && totalTeams >= maxTeams) continue;
+      rows.push(c);
+      if (c.category === 'team') totalTeams += 1;
     }
+    if (rows.length < 3) continue;
+
+    const cols: Criterion[] = [];
+    for (const c of shuffled) {
+      if (cols.length === 3) break;
+      if (rows.some((r) => r.id === c.id)) continue;
+      if (c.category === 'team' && totalTeams >= maxTeams) continue;
+
+      if (rows.every((r) => areCriteriaCompatible(r, c))) {
+        cols.push(c);
+        if (c.category === 'team') totalTeams += 1;
+      }
+    }
+
+    if (cols.length === 3) return { rows, cols };
   }
 
-  return cols.length === 3 ? { rows, cols } : null;
+  return null;
 }
 
 /**
