@@ -1,4 +1,4 @@
-![Tests](https://github.com/johnbulaong/jaydle/actions/workflows/test.yml/badge.svg)
+[![Tests](https://github.com/johnbulaong/jaydle/actions/workflows/test.yml/badge.svg)](https://github.com/johnbulaong/jaydle/actions/workflows/test.yml)
 ```mermaid
 flowchart LR
   Build["scripts/build_seed.py"] --> Json["scripts/seed_data.json"]
